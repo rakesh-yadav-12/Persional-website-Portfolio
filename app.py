@@ -36,6 +36,15 @@ load_env()
 # On Render, set DATA_ROOT to the persistent disk mount path (e.g. /var/data).
 # Locally it falls back to the project folder, so nothing changes for development.
 DATA_ROOT = os.getenv("DATA_ROOT") or BASE
+try:
+    os.makedirs(DATA_ROOT, exist_ok=True)
+    if not os.access(DATA_ROOT, os.W_OK):
+        raise PermissionError(DATA_ROOT)
+except OSError:
+    # Disk not attached / not writable: don't crash, but warn loudly (data is NOT persistent here).
+    print(f"[WARNING] DATA_ROOT '{DATA_ROOT}' is not writable. Falling back to project folder; "
+          "data will be lost on redeploy. Attach a Render Disk at that path to persist data.")
+    DATA_ROOT = BASE
 DATA_DIR = os.path.join(DATA_ROOT, "data")
 UPLOAD_DIR = os.path.join(DATA_ROOT, "uploads")
 VAULT_DIR = os.path.join(DATA_ROOT, "vault")      # private admin files, never served statically
