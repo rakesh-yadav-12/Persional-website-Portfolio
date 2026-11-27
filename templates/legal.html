@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Terms of use' if page=='terms' else 'Privacy policy' }}{% endblock %}
+{% block content %}
+<article class="legal">
+  <a href="{{ url_for('home') }}">Back to the site</a>
+  {% if page == 'terms' %}
+  <h1>Terms of use</h1>
+  <p class="muted">Last updated {{ now_year }}</p>
+  <p>This site is the freelance portfolio of {{ site.owner }}, a software engineer and AI &amp; automation developer. By creating an account you agree to use it lawfully and respectfully.</p>
+  <h2>Accounts</h2>
+  <p>You are responsible for keeping your password private. Do not share your account, and do not try to access areas that are not meant for you.</p>
+  <h2>Work and content</h2>
+  <p>Projects, code samples and descriptions shown here belong to {{ site.owner }} or the respective clients. Do not copy or reuse them without permission.</p>
+  <h2>Enquiries</h2>
+  <p>Sending an enquiry does not create a contract. Any project starts only after a written agreement on scope and price.</p>
+  <h2>Changes and contact</h2>
+  <p>These terms may change. Questions can be sent to {{ site.email or 'the site owner' }}.</p>
+  {% else %}
+  <h1>Privacy policy</h1>
+  <p class="muted">Last updated {{ now_year }}</p>
+  <p>This page explains what information this site keeps and why.</p>
+  <h2>What we store</h2>
+  <p>Your name, email, optional phone number and a securely hashed password. If you send an enquiry, we also store the details you type into that form.</p>
+  <h2>How it is used</h2>
+  <p>To let you sign in, to keep track of your project enquiries, and to reply to them. Enquiries are also forwarded to a private Google Form owned by {{ site.owner }}.</p>
+  <h2>Sharing</h2>
+  <p>Your data is not sold. It is shared only with the services needed to run the site, such as the email provider and Google Forms.</p>
+  <h2>Your choices</h2>
+  <p>You can update your details from your profile at any time. To delete your account or data, write to {{ site.email or 'the site owner' }}.</p>
+  {% endif %}
+</article>
+{% endblock %}

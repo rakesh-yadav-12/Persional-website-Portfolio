@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Admin panel{% endblock %}
+{% block content %}
+<h1>Admin panel</h1>
+<nav class="tabs">
+  <a href="{{ url_for('admin') }}" class="{{ 'on' if section=='overview' }}">Overview</a>
+  <a href="{{ url_for('admin_enquiries') }}" class="{{ 'on' if section=='enquiries' }}">Enquiries</a>
+  <a href="{{ url_for('admin_documents') }}" class="{{ 'on' if section=='documents' }}">Documents</a>
+  <a href="{{ url_for('admin_users') }}" class="{{ 'on' if section=='users' }}">Users</a>
+  <a href="{{ url_for('admin_vault') }}" class="vault-tab {{ 'on' if section=='vault' }}">My vault</a>
+</nav>
+
+{% if section == 'overview' %}
+<div class="stats">
+  <div class="card stat"><b data-count="{{ stats.users }}">0</b><span>Users</span></div>
+  <div class="card stat"><b data-count="{{ stats.docs }}">0</b><span>Documents</span></div>
+  <div class="card stat"><b data-count="{{ stats.enquiries }}">0</b><span>Enquiries</span></div>
+  <div class="card stat"><b data-count="{{ stats.unsynced }}">0</b><span>Not in Google Form</span></div>
+  <a class="card stat vault-stat" href="{{ url_for('admin_vault') }}"><b data-count="{{ stats.vault }}">0</b><span>Files in my vault</span></a>
+</div>
+<h2>Latest enquiries</h2>
+{% if recent %}
+<div class="table-wrap"><table>
+  <tr><th>Date</th><th>Name</th><th>Service</th><th>Google</th></tr>
+  {% for e in recent %}<tr><td>{{ e['created_at'] }}</td><td>{{ e['name'] }}</td><td>{{ e['service'] }}</td>
+  <td><span class="pill {{ e['google_status'] }}">{{ e['google_status']|replace('_',' ') }}</span></td></tr>{% endfor %}
+</table></div>
+{% else %}<div class="empty">No enquiries yet. They will appear here as soon as someone submits the form.</div>{% endif %}
+
+{% elif section == 'enquiries' %}
+{% if rows %}
+<div class="table-wrap"><table>
+  <tr><th>Date</th><th>Contact</th><th>Service and budget</th><th>Message</th><th>Google</th><th></th></tr>
+  {% for e in rows %}
+  <tr>
+    <td>{{ e['created_at'] }}</td>
+    <td><strong>{{ e['name'] }}</strong><br><a href="mailto:{{ e['email'] }}">{{ e['email'] }}</a><br>{{ e['phone'] }}</td>
+    <td>{{ e['service'] }}<br><small class="muted">{{ e['budget'] }}</small></td>
+    <td>
+      <button type="button" class="btn ghost sm eq-view"
+        data-name="{{ e['name'] }}" data-date="{{ e['created_at'] }}"
+        data-service="{{ e['service'] }}" data-budget="{{ e['budget'] }}"
+        data-message="{{ e['message'] }}" data-email="{{ e['email'] }}" data-phone="{{ e['phone'] }}">
+        <i>{{ icon('eye') }}</i>View message
+      </button>
+    </td>
+    <td><span class="pill {{ e['google_status'] }}">{{ e['google_status']|replace('_',' ') }}</span></td>
+    <td class="acts">
+      <div class="row-actions">
+        {% if e['google_status'] != 'sent' %}
+        <form method="post" action="{{ url_for('admin_enquiry_action', eid=e['id'], action='resync') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn ghost sm">Resend</button></form>{% endif %}
+        <form method="post" action="{{ url_for('admin_enquiry_action', eid=e['id'], action='delete') }}" data-confirm="Delete this enquiry?"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn danger sm">Delete</button></form>
+      </div>
+    </td>
+  </tr>{% endfor %}
+</table></div>
+
+<!-- Enquiry details popup: full message + one-tap Call / Mail -->
+<div class="modal" id="enquiryModal" role="dialog" aria-modal="true" aria-labelledby="eqTitle" hidden>
+  <div class="modal-card eq-card">
+    <button type="button" class="modal-close" data-eq-close aria-label="Close">&times;</button>
+    <div class="eq-head">
+      <span class="eq-orb o1"></span><span class="eq-orb o2"></span>
+      <div class="eq-avatar" id="eqAvatar"></div>
+      <div class="eq-head-t">
+        <h3 id="eqTitle">Enquiry from <span id="eqName"></span></h3>
+        <p class="eq-date" id="eqDate"></p>
+      </div>
+    </div>
+    <div class="eq-body">
+      <div class="eq-field">
+        <span class="eq-label">Service &amp; budget</span>
+        <div class="eq-chips" id="eqService"></div>
+      </div>
+      <div class="eq-field">
+        <span class="eq-label">Message</span>
+        <div class="eq-message"><i class="eq-quote">&#8220;</i><p id="eqMessage"></p></div>
+      </div>
+      <div class="eq-contact" id="eqContact">
+        <a class="btn primary sm eq-call" id="eqCall" href="#"><i>{{ icon('call') }}</i>Call</a>
+        <a class="btn ghost sm eq-mail" id="eqMail" href="#"><i>{{ icon('mail') }}</i>Mail</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}<div class="empty">No enquiries yet.</div>{% endif %}
+
+{% elif section == 'documents' %}
+<form method="post" enctype="multipart/form-data" class="card stack">
+  <h3>Add a document</h3>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="two">
+    <label>Title<input name="title" required></label>
+    <label>Category<input name="category" placeholder="Resume, Project, Certificate..."></label>
+  </div>
+  <label>Description<textarea name="description" rows="2"></textarea></label>
+  <div class="two">
+    <label>Upload file (max 25 MB)<input type="file" name="file"></label>
+    <label>Or paste a link<input type="url" name="link" placeholder="https://drive.google.com/..."></label>
+  </div>
+  <button class="btn primary" type="submit">Publish document</button>
+</form>
+<h2>All documents</h2>
+{% if rows %}
+<div class="table-wrap"><table>
+  <tr><th>Title</th><th>Category</th><th>Type</th><th>Added</th><th></th></tr>
+  {% for d in rows %}
+  <tr><td>{{ d['title'] }}</td><td>{{ d['category'] }}</td><td>{{ 'File' if d['filename'] else 'Link' }}</td><td>{{ d['created_at'] }}</td>
+  <td class="acts">
+    <div class="row-actions">
+      {% if d['filename'] %}
+      <a class="btn primary sm" href="{{ url_for('download', doc_id=d['id']) }}"><i>{{ icon('download') }}</i>Download (HD)</a>
+      <button type="button" class="btn ghost sm" onclick="printDocument('{{ url_for('view_document', doc_id=d['id']) }}')"><i>{{ icon('print') }}</i>Print</button>
+      {% endif %}
+      <form method="post" action="{{ url_for('admin_document_delete', doc_id=d['id']) }}" data-confirm="Delete this document?"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn danger sm">Delete</button></form>
+    </div>
+  </td></tr>
+  {% endfor %}
+</table></div>
+{% else %}<div class="empty">Nothing uploaded yet. Use the form above to publish your first document.</div>{% endif %}
+
+{% elif section == 'vault' %}
+<div class="vault-intro card">
+  <div class="lock-badge" aria-hidden="true">&#128274;</div>
+  <div>
+    <h3>My private vault</h3>
+    <p>Your personal documents, like a DigiLocker. Only you can see them after signing in. Files are stored outside the public folder and are never shown to other users or other admins.</p>
+  </div>
+  <div class="vault-meta">
+    <div><b>{{ rows|length }}</b><span>file{{ '' if rows|length == 1 else 's' }}</span></div>
+    <div><b>{{ used|filesize }}</b><span>used</span></div>
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('admin_vault_upload') }}" enctype="multipart/form-data" class="card stack vault-upload">
+  <h3>Upload to vault</h3>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label class="drop" id="drop">
+    <input type="file" name="files" id="vaultFiles" multiple required>
+    <span class="drop-icon" aria-hidden="true">&#8679;</span>
+    <strong id="dropText">Choose files or drag them here</strong>
+    <small>PDF, images, Word, Excel, PowerPoint, TXT, CSV, ZIP. Up to 25 MB per upload.</small>
+  </label>
+  <div class="two">
+    <label>Category
+      <select name="category">{% for c in vault_categories %}<option>{{ c }}</option>{% endfor %}</select>
+    </label>
+    <label>Title (optional, single file)<input name="title" maxlength="120" placeholder="e.g. Aadhaar card, 12th marksheet"></label>
+  </div>
+  <button class="btn primary" type="submit" data-once>Upload</button>
+</form>
+
+<div class="section-head"><h2>Saved files</h2></div>
+{% if rows %}
+<div class="filters" data-filter="vaultGrid" data-none="vaultNone">
+  <input type="search" class="f-search" placeholder="Search your vault" aria-label="Search your vault">
+  <div class="chips">
+    <button type="button" class="chip on" data-cat="all">All</button>
+    {% for c in cats %}<button type="button" class="chip" data-cat="{{ c|lower }}">{{ c }}</button>{% endfor %}
+  </div>
+</div>
+<div class="grid2 vault-grid" id="vaultGrid">
+  {% for f in rows %}
+  <article class="card file doc" data-cat="{{ f['category']|lower }}" data-text="{{ (f['title'] ~ ' ' ~ f['category'] ~ ' ' ~ f['original_name'])|lower }}">
+    <div class="file-top">
+      <span class="ext ext-{{ f['ext'] }}">{{ f['ext']|upper }}</span>
+      <div class="file-info">
+        <h3 title="{{ f['title'] }}">{{ f['title'] }}</h3>
+        <small class="muted">{{ f['size']|filesize }} &middot; {{ f['created_at'] }}</small>
+      </div>
+    </div>
+    <span class="tag">{{ f['category'] }}</span>
+    <div class="file-acts">
+      {% if f['ext'] in preview_ext %}<a class="btn ghost sm" href="{{ url_for('admin_vault_open', file_id=f['id'], mode='view') }}" target="_blank" rel="noopener">View</a>{% endif %}
+      <a class="btn ghost sm" href="{{ url_for('admin_vault_open', file_id=f['id'], mode='download') }}">Download</a>
+      <form method="post" action="{{ url_for('admin_vault_delete', file_id=f['id']) }}" data-confirm="Delete &quot;{{ f['title'] }}&quot; permanently from your vault?">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn danger sm">Delete</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+<p class="empty hidden" id="vaultNone">No file matches your search.</p>
+{% else %}
+<div class="empty">Your vault is empty. Upload your first document above.</div>
+{% endif %}
+
+{% elif section == 'users' %}
+<div class="table-wrap"><table>
+  <tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th><th></th></tr>
+  {% for u in rows %}
+  <tr><td>{{ u['name'] }}</td><td>{{ u['email'] }}</td><td>{{ u['phone'] }}</td>
+  <td><span class="pill {{ 'sent' if u['is_admin'] else 'pending' }}">{{ 'Admin' if u['is_admin'] else 'User' }}</span></td><td>{{ u['created_at'] }}</td>
+  <td class="acts">{% if u['id'] != g.user['id'] %}
+    <form method="post" action="{{ url_for('admin_user_action', uid=u['id'], action='toggle') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn ghost sm">{{ 'Remove admin' if u['is_admin'] else 'Make admin' }}</button></form>
+    <form method="post" action="{{ url_for('admin_user_action', uid=u['id'], action='delete') }}" data-confirm="Delete this user?"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn danger sm">Delete</button></form>
+  {% else %}<small class="muted">You</small>{% endif %}</td></tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+{% endblock %}

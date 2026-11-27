@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Work With Me{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1>Work with me</h1>
+  <p class="lead">Freelance software engineering, full stack web development, AI and automation, from first prototype to production.</p>
+  <div class="row">
+    <a class="btn accent" href="#enquiry">Send an enquiry</a>
+    {% if site.whatsapp %}<a class="btn ghost" href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+    {% if site.email %}<a class="btn ghost" href="mailto:{{ site.email }}">Email</a>{% endif %}
+    {% if site.phone %}<a class="btn ghost" href="tel:{{ site.phone }}">Call</a>{% endif %}
+  </div>
+</section>
+
+<section class="grid3 reveal">
+  <article class="card"><h3>AI chatbots and LLM apps</h3><p>Support bots, knowledge-base Q&amp;A, voice assistants and agents trained on your own data.</p></article>
+  <article class="card"><h3>Business automation</h3><p>Connect Sheets, CRM, email, WhatsApp and payment tools so routine work runs itself.</p></article>
+  <article class="card"><h3>Web apps and APIs</h3><p>Dashboards, portals and back ends in Python, delivered with docs and deployment.</p></article>
+  <article class="card"><h3>Data and ML</h3><p>Cleaning, analysis, forecasting and models that answer a real business question.</p></article>
+  <article class="card"><h3>Integrations</h3><p>Third-party APIs, webhooks and payment gateways made reliable.</p></article>
+  <article class="card"><h3>Consulting</h3><p>A focused session to choose the right approach before you spend on building.</p></article>
+</section>
+
+<section class="reveal">
+  <h2>How a project runs</h2>
+  <ol class="steps">
+    <li><strong>You send an enquiry.</strong> Describe the problem and the outcome you want.</li>
+    <li><strong>I reply within 24 hours</strong> with questions, a rough scope and a quote.</li>
+    <li><strong>We build in small milestones</strong> so you see progress every few days.</li>
+    <li><strong>You receive working software,</strong> source code and a short handover guide.</li>
+  </ol>
+</section>
+
+<section class="reveal enquiry solo" id="enquiry">
+  <form method="post" action="{{ url_for('enquiry') }}" class="card stack">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="two">
+      <label>Name<input name="name" required value="{{ g.user['name'] }}"></label>
+      <label>Email<input type="email" name="email" required value="{{ g.user['email'] }}"></label>
+    </div>
+    <div class="two">
+      <label>Phone<input name="phone" value="{{ g.user['phone'] }}"></label>
+      <label>Service
+        <select name="service">{% for s in services %}<option>{{ s }}</option>{% endfor %}</select>
+      </label>
+    </div>
+    <label>Budget (optional)<input name="budget" placeholder="e.g. INR 50,000 or USD 800"></label>
+    <label>Project details<textarea name="message" rows="5" minlength="10" required placeholder="What do you want built, and by when?"></textarea></label>
+    <button class="btn accent" type="submit" data-once>Send enquiry</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+# Render Blueprint: New + -> Blueprint -> pick your GitHub repo.
+services:
+  - type: web
+    name: rakesh-hub
+    runtime: python
+    plan: starter            # persistent disks need a paid plan (SQLite + uploads live on the disk)
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /login
+    disk:
+      name: rakesh-hub-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATA_ROOT
+        value: /var/data
+      - key: SECRET_KEY
+        generateValue: true
+      # Secrets: Render will ask for these on first deploy (never commit them)
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: Rakesh Yadav
+      - key: OWNER_NAME
+        value: Rakesh Yadav
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: CONTACT_PHONE
+        sync: false
+      - key: WHATSAPP_NUMBER
+        sync: false
+      - key: LINKEDIN_URL
+        sync: false
+      - key: GITHUB_URL
+        sync: false
+      - key: GOOGLE_FORM_URL
+        sync: false
+      - key: GF_NAME
+        sync: false
+      - key: GF_EMAIL
+        sync: false
+      - key: GF_PHONE
+        sync: false
+      - key: GF_SERVICE
+        sync: false
+      - key: GF_BUDGET
+        sync: false
+      - key: GF_MESSAGE
+        sync: false

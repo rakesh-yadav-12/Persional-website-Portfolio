@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h1>Documents</h1>
+  {% if g.user['is_admin'] %}<a class="btn ghost sm" href="{{ url_for('admin_documents') }}">Manage documents</a>{% endif %}
+</div>
+<div class="filters" data-filter="docGrid" data-none="noMatch">
+  <input type="search" class="f-search" placeholder="Search documents" aria-label="Search documents">
+  <div class="chips">
+    <button class="chip on" data-cat="all">All</button>
+    {% for c in cats %}<button class="chip" data-cat="{{ c|lower }}">{{ c }}</button>{% endfor %}
+  </div>
+</div>
+{% if docs %}
+<div class="grid2" id="docGrid">
+  {% for d in docs %}
+  <article class="card doc" data-cat="{{ d['category']|lower }}" data-text="{{ (d['title'] ~ ' ' ~ d['description'] ~ ' ' ~ d['category'])|lower }}">
+    <span class="tag">{{ d['category'] }}</span>
+    <h3>{{ d['title'] }}</h3>
+    <p>{{ d['description'] or 'No description added.' }}</p>
+    <div class="doc-foot">
+      <small class="muted">{{ d['created_at'] }}</small>
+      {% if d['filename'] %}<a class="btn primary sm" href="{{ url_for('download', doc_id=d['id']) }}">Download</a>
+      {% elif d['link'] %}<a class="btn primary sm" href="{{ d['link'] }}" target="_blank" rel="noopener">Open link</a>{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+<p class="empty hidden" id="noMatch">Nothing matches your search. Try another word or choose All.</p>
+{% else %}
+<div class="empty">No documents yet.{% if g.user['is_admin'] %} <a href="{{ url_for('admin_documents') }}">Upload the first one</a>.{% endif %}</div>
+{% endif %}
+{% endblock %}

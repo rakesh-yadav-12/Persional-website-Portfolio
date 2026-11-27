@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Home
+<section class="reveal">
+  <div class="row">
+    <a class="btn accent" href="{{ url_for('freelance') }}#enquiry">Start a Project <span class="arr" aria-hidden="true">&#8599;</span></a>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<section class="hero hero-photo" id="about">
+  <div class="hero-text">
+    <p class="hello">Hi {{ g.user['name'].split()[0] }}, I am</p>
+    <h1 class="hero-title">{{ site.owner }}</h1>
+    <p class="typing lead" data-words='["Software Engineer.","Full Stack Web Developer.","AI &amp; Automation Engineer.","I turn ideas into working software."]'></p>
+    <p class="muted maxw">{{ site.role }}. Based in {{ site.location }}. I take on freelance projects in AI, automation and full stack web development, from first prototype to production.</p>
+    <div class="row">
+      <a class="btn primary" href="#services">See my services</a>
+      <a class="btn accent" href="{{ url_for('freelance') }}">Start a Project <span class="arr" aria-hidden="true">&#8599;</span></a>
+    </div>
+  </div>
+  <div class="portrait-wrap">
+    <img class="portrait" src="{{ url_for('static', filename='img/rakesh.jpg') }}" alt="Portrait of {{ site.owner }}">
+  </div>
+</section>
+
+<section class="grid3 reveal" id="services">
+  <article class="card"><span class="icon g">AI</span><h3>AI and LLM apps</h3><p>Chatbots, RAG over your knowledge base, agents and assistants wired into your tools.</p></article>
+  <article class="card"><span class="icon o">&#9881;</span><h3>Automation</h3><p>Reports, data pipelines, email and spreadsheet workflows that run without you.</p></article>
+  <article class="card"><span class="icon s">&lt;/&gt;</span><h3>Full stack web</h3><p>Responsive front ends, Python and JavaScript back ends, APIs and dashboards ready to deploy.</p></article>
+</section>
+
+<section class="reveal" id="why">
+  <div class="section-head"><h2>Why hire me for your project</h2></div>
+  <div class="grid3">
+    <article class="card"><h3>Reply within 24 hours</h3><p>Send an enquiry and get clear questions, a rough scope and a quote the next day.</p></article>
+    <article class="card"><h3>Small milestones</h3><p>You see working progress every few days instead of waiting weeks for a big reveal.</p></article>
+    <article class="card"><h3>Handover included</h3><p>Source code, deployment and a short guide, so the software is fully yours.</p></article>
+  </div>
+</section>
+
+<section class="reveal" id="stack">
+  <div class="section-head"><h2>Tech I work with</h2></div>
+  <div class="row">
+    <span class="tag">Python</span><span class="tag">Flask</span><span class="tag">JavaScript</span><span class="tag">HTML &amp; CSS</span>
+    <span class="tag">LLM APIs</span><span class="tag">RAG</span><span class="tag">Automation</span><span class="tag">REST APIs</span><span class="tag">SQL</span>
+  </div>
+</section>
+
+<section class="reveal" id="projects">
+  <div class="section-head">
+    <h2>Projects on GitHub</h2>
+    {% if site.github %}<a href="{{ site.github }}" target="_blank" rel="noopener">All repositories</a>{% endif %}
+  </div>
+  <div class="grid2">
+    <a class="card proj" href="{{ site.github }}/Ai-virtual-assistant" target="_blank" rel="noopener"><span class="tag">JavaScript</span><h3>AI virtual assistant</h3><p>A virtual assistant that responds to user commands.</p></a>
+    <a class="card proj" href="{{ site.github }}/Full-stack-webdevelopment-course-" target="_blank" rel="noopener"><span class="tag">HTML</span><h3>Full stack web development</h3><p>Daily progress, practice code and projects from the Sigma Web Development course.</p></a>
+    <a class="card proj" href="{{ site.github }}/Flipping-Card-UI-Design" target="_blank" rel="noopener"><span class="tag">CSS</span><h3>Flipping card UI</h3><p>Responsive flipping credit card with 3D transforms and a glassmorphism design.</p></a>
+    <a class="card proj" href="{{ site.github }}/spotify" target="_blank" rel="noopener"><span class="tag">JavaScript</span><h3>Spotify clone</h3><p>A music player interface built with JavaScript.</p></a>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="row">
+    <a class="btn accent" href="{{ url_for('freelance') }}#enquiry">Start a Project <span class="arr" aria-hidden="true">&#8599;</span></a>
+  </div>
+</section>
+{% endblock %}

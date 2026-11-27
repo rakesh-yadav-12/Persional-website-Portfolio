@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block main_class %}auth single{% endblock %}
+{% block content %}
+<section class="auth-card center">
+  <h1 class="err">{{ code }}</h1>
+  <p>{{ message }}</p>
+  <a class="btn primary" href="{{ url_for('home') }}">Go to home</a>
+</section>
+{% endblock %}

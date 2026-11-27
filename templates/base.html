@@ -1,0 +1,145 @@
+{% from "_icons.html" import icon %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A3D2E">
+  <title>{% block title %}Home{% endblock %} | {{ site.owner }}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+{% set bare = ep in ('login', 'register', 'forgot', 'reset') %}
+<canvas id="net" aria-hidden="true"></canvas>
+
+{% if not bare %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('home') }}"><img class="brand-logo" src="{{ url_for('static', filename='img/logo_mark.png') }}" alt=""><span>{{ site.owner }}</span></a>
+  <button class="burger" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Menu">
+  <div class="dr-head">
+    <a class="dr-brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='img/logo_mark.png') }}" alt=""><span><strong>{{ site.owner }}</strong><small>Software Engineer | Freelancer</small></span></a>
+    <button type="button" class="dr-close" id="drawerClose" aria-label="Close menu"><i>{{ icon('close') }}</i></button>
+  </div>
+
+  {% if g.user %}
+  <div class="dr-user">
+    <div class="avatar">{{ g.user['name'][:1]|upper }}</div>
+    <div class="dr-user-t"><strong>{{ g.user['name'] }}</strong><small>{{ g.user['email'] }}</small>{% if g.user['is_admin'] %}<em class="dr-badge">Administrator</em>{% endif %}</div>
+  </div>
+  {% else %}
+  <div class="dr-guest">
+    <strong>Welcome</strong>
+    <p>Sign in to send a project enquiry and hire me for AI, automation and web development.</p>
+    <div class="dr-cta">
+      <a class="btn primary" href="{{ url_for('login') }}"><i>{{ icon('login') }}</i>Sign in</a>
+      <a class="btn ghost" href="{{ url_for('register') }}"><i>{{ icon('userplus') }}</i>Create account</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <nav class="dr-nav" aria-label="Site">
+    <span class="dr-label">Menu</span>
+    {% if g.user and g.user['is_admin'] %}
+    <a href="{{ url_for('admin') }}" class="{{ 'on' if ep.startswith('admin') }}"><i>{{ icon('shield') }}</i><span>Admin panel</span><b>{{ icon('chevron') }}</b></a>
+    {% endif %}
+    <a href="{{ url_for('home') }}" class="{{ 'on' if ep=='home' }}"><i>{{ icon('home') }}</i><span>Home</span><b>{{ icon('chevron') }}</b></a>
+    <a href="{{ url_for('freelance') }}" class="{{ 'on' if ep=='freelance' }}"><i>{{ icon('briefcase') }}</i><span>Work With Me</span><b>{{ icon('chevron') }}</b></a>
+  </nav>
+
+  <div class="dr-foot">
+    {% if g.user %}
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="dr-logout" type="submit"><i>{{ icon('logout') }}</i>Log out</button>
+    </form>
+    {% endif %}
+    <div class="dr-social dr-social-center" aria-label="Contact">
+      {% if site.github %}<a href="{{ site.github }}" target="_blank" rel="noopener" aria-label="GitHub"><i>{{ icon('github') }}</i></a>{% endif %}
+      {% if site.linkedin %}<a href="{{ site.linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn"><i>{{ icon('linkedin') }}</i></a>{% endif %}
+      {% if site.whatsapp %}<a href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener" aria-label="WhatsApp"><i>{{ icon('whatsapp') }}</i></a>{% endif %}
+      {% if site.email %}<a href="mailto:{{ site.email }}" aria-label="Email"><i>{{ icon('mail') }}</i></a>{% endif %}
+    </div>
+    <p class="dr-legal"><a href="{{ url_for('terms') }}">Terms</a><span>&middot;</span><a href="{{ url_for('privacy') }}">Privacy</a><span>&middot;</span><span>&copy; {{ year }}</span></p>
+  </div>
+</aside>
+{% endif %}
+
+<div class="toasts{{ ' bare' if bare }}" id="toasts">
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}
+  <div class="toast {{ cat }}" role="status">{{ msg }}</div>
+  {% endfor %}
+</div>
+
+<main class="{% block main_class %}page{% endblock %}">
+  {% block content %}{% endblock %}
+</main>
+
+{% if not bare %}
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <h3>{{ site.owner }}</h3>
+        <p class="foot-role">Software Engineer | Freelancer</p>
+        <p>Freelance software engineer building AI, automation and full stack web solutions for businesses.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Contact Information</h4>
+        <ul>
+          <li><a href="tel:{{ site.phone|replace(' ', '') }}">{{ site.phone }}</a></li>
+          <li><a href="mailto:{{ site.email2 }}">{{ site.email2 }}</a></li>
+          <li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+          <li>{{ site.location }}</li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Connect With Me</h4>
+        <ul class="foot-social">
+          {% if site.github %}<li><a class="net-github" href="{{ site.github }}" target="_blank" rel="noopener"><i>{{ icon('github') }}</i>GitHub</a></li>{% endif %}
+          {% if site.linkedin %}<li><a class="net-linkedin" href="{{ site.linkedin }}" target="_blank" rel="noopener"><i>{{ icon('linkedin') }}</i>LinkedIn</a></li>{% endif %}
+          {% if site.whatsapp %}<li><a class="net-whatsapp" href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener"><i>{{ icon('whatsapp') }}</i>Chat on WhatsApp</a></li>{% endif %}
+          {% if site.instagram %}<li><a class="net-instagram" href="{{ site.instagram }}" target="_blank" rel="noopener"><i>{{ icon('instagram') }}</i>Instagram</a></li>{% endif %}
+          {% if site.twitter %}<li><a class="net-x" href="{{ site.twitter }}" target="_blank" rel="noopener"><i>{{ icon('x') }}</i>X (Twitter)</a></li>{% endif %}
+          {% if site.youtube %}<li><a class="net-youtube" href="{{ site.youtube }}" target="_blank" rel="noopener"><i>{{ icon('youtube') }}</i>YouTube</a></li>{% endif %}
+          {% if site.facebook %}<li><a class="net-facebook" href="{{ site.facebook }}" target="_blank" rel="noopener"><i>{{ icon('facebook') }}</i>Facebook</a></li>{% endif %}
+          {% if site.email %}<li><a class="net-mail" href="mailto:{{ site.email }}"><i>{{ icon('mail') }}</i>Email me</a></li>{% endif %}
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="{{ url_for('home') }}">Home</a></li>
+          <li><a href="{{ url_for('home') }}#about">About</a></li>
+          <li><a href="{{ url_for('home') }}#services">Services</a></li>
+          <li><a href="{{ url_for('home') }}#projects">Projects</a></li>
+          <li><a href="{{ url_for('freelance') }}#enquiry">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="foot-in foot-base-in">
+      <span class="copy">&copy; {{ year }} {{ site.owner }}. All Rights Reserved.</span>
+      <nav class="legal-links" aria-label="Legal">
+        <a href="{{ url_for('terms') }}">Terms &amp; Conditions</a>
+        <a href="{{ url_for('privacy') }}">Privacy Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+{% endif %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/fx.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

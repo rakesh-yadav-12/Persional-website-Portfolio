@@ -1,0 +1,8 @@
+.env
+data/
+uploads/
+vault/
+__pycache__/
+*.pyc
+venv/
+.venv/
